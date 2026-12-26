@@ -1,0 +1,18 @@
+[Unit]
+Description=CabinetLauncher (RetroFE and ambient mode)
+# Give up after repeated failures and leave the screens alone
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+ExecStart=%h/CabinetLauncher/CabinetLauncher
+Restart=always
+RestartSec=2
+# Let the launcher stop RetroFE itself, then clear up anything left
+KillMode=mixed
+TimeoutStopSec=5
+# The priority ananicy gives sway, which RetroFE and games inherited when sway
+# started them. Needs system/user-nice.conf.
+Nice=-12
+Environment=XDG_SESSION_TYPE=wayland
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/bin

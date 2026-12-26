@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Control the CabinetLauncher service; works from sway or over SSH.
+set -euo pipefail
+
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+if [[ -z "${SWAYSOCK:-}" || ! -S "${SWAYSOCK:-}" ]]; then
+  for sock in "$XDG_RUNTIME_DIR"/sway-ipc.*.sock; do
+    [[ -S "$sock" ]] && export SWAYSOCK="$sock"
+  done
+fi
+UNIT=cabinet-launcher.service
+
+# The pointer is invisible while the launcher runs, and visible for maintenance
+pointer() { swaymsg -q "seat * xcursor_theme $1" 2>/dev/null || true; }
+
+start() {
+  pointer "blank 1"
+  systemctl --user reset-failed "$UNIT" 2>/dev/null || true
+  systemctl --user "$1" "$UNIT"
+}
+
+case "${1:-}" in
+  boot)  # from the sway config: give the service this session's sockets
+    systemctl --user import-environment WAYLAND_DISPLAY SWAYSOCK
+    start restart
+    ;;
+  start)   start start ;;
+  restart) start restart ;;
+  stop)
+    systemctl --user stop "$UNIT"
+    pointer "default 24"
+    ;;
+  launch)  # from ambient mode, as a panel button does
+    systemctl --user kill --signal=USR1 --kill-whom=main "$UNIT"
+    ;;
+  status)  systemctl --user status "$UNIT" ;;
+  logs)    shift; journalctl -b "_SYSTEMD_USER_UNIT=$UNIT" "$@" ;;
+  *)
+    echo "usage: $0 {start|stop|restart|launch|status|logs [journalctl options]|boot}" >&2
+    exit 2
+    ;;
+esac

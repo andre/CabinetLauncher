@@ -1,0 +1,11 @@
+# Build output
+/build/
+compile_commands.json
+/.cache/
+
+# Editor and tool leftovers
+*.swp
+*.swo
+*~
+/.vscode/
+/.claude/settings.local.json
