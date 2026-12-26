@@ -1,7 +1,7 @@
 # CabinetLauncher
 
 Coordinates the arcade cabinet. It starts RetroFE, shows ambient images when RetroFE exits,
-and starts it again on a panel button. See `PLAN.md`.
+and starts it again on a panel button.
 
 ## Build and test
 
